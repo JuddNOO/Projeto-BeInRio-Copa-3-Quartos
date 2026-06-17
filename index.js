@@ -182,15 +182,27 @@
     return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;');
   }
 
-  function switchScene(scene) {
-    stopAutorotate();
-    scene.view.setParameters(scene.data.initialViewParameters);
-    scene.scene.switchTo();
+function switchScene(scene) {
+  stopAutorotate();
+  scene.view.setParameters(scene.data.initialViewParameters);
+
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+  if (isIOS) {
+    scene.scene.switchTo({ transitionDuration: 0 });
+    setTimeout(function() {
+      scene.scene.switchTo({ transitionDuration: 800 });
+      startAutorotate();
+    }, 50);
+  } else {
+    scene.scene.switchTo({ transitionDuration: 800 });
     startAutorotate();
-    updateSceneName(scene);
-    updateSceneList(scene);
-    updateScenePlanta(scene);
   }
+
+  updateSceneName(scene);
+  updateSceneList(scene);
+  updateScenePlanta(scene);
+}
 
   function updateSceneName(scene) {
     sceneNameElement.innerHTML = sanitize(scene.data.name);
